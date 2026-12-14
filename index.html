@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오사카·교토 3박 4일 여행 플래너</title>
+  <style>
+    /* =========================================================
+       기본 디자인 토큰 및 리셋 (외부 CDN 없이 100% 자체 스타일)
+    ========================================================= */
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* =========================================================
+       레이아웃 컨테이너 및 스티키 헤더
+    ========================================================= */
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    .sticky-top {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      padding: 16px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .progress-badge {
+      flex-shrink: 0;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* =========================================================
+       네비게이션 탭 바 (4개 탭)
+    ========================================================= */
+    .tab-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 0 12px 10px;
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 4px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: transparent;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    /* =========================================================
+       메인 컨텐츠 영역 및 공통 카드
+    ========================================================= */
+    .main-content {
+      padding: 16px 14px;
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .pill-badge.success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .pill-badge.warning {
+      background: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    /* =========================================================
+       필터 필 (일정표 & 체크리스트 공통)
+    ========================================================= */
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 12px;
+      margin-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      flex-shrink: 0;
+      padding: 8px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--text);
+      border-color: var(--text);
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       일정표 타임라인 스타일
+    ========================================================= */
+    .day-group {
+      margin-bottom: 18px;
+    }
+
+    .day-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px 4px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .day-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .timeline-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timeline-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .time-badge {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    .timeline-title {
+      margin: 0;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .timeline-note {
+      margin: 4px 0 0;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    .icon-delete-btn {
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-delete-btn:hover {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* =========================================================
+       체크리스트 & 쇼핑 위시리스트 스타일
+    ========================================================= */
+    .progress-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 14px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .progress-stat {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #3b82f6);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .check-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 12px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .check-item.checked {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .check-input {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .check-content {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .check-cat {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 7px;
+      border-radius: 5px;
+      margin-bottom: 4px;
+    }
+
+    .check-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .check-item.checked .check-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .check-sub {
+      margin-top: 3px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    /* =========================================================
+       입력 폼 및 버튼 공통 스타일
+    ========================================================= */
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field-input, .field-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.86rem;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .field-input:focus, .field-select:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-danger-outline {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-danger-outline:hover {
+      background: #fee2e2;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       예약·교통 전용 스타일
+    ========================================================= */
+    .info-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .meta-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+    }
+
+    .meta-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .meta-value {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+
+    .private-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+    }
+
+    .private-notice {
+      margin: 0 0 10px;
+      font-size: 0.77rem;
+      color: var(--text-sub);
+      line-height: 1.45;
+    }
+
+    .res-input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .res-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .res-actions .btn {
+      padding: 7px 11px;
+      font-size: 0.78rem;
+    }
+
+    .transit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .transit-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+
+    .transit-route {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0 0 4px;
+    }
+
+    .transit-desc {
+      margin: 0;
+      font-size: 0.81rem;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+
+    /* =========================================================
+       팁 카드 및 빈 상태
+    ========================================================= */
+    .tip-box {
+      border-left: 4px solid var(--primary);
+      background: var(--surface-soft);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .tip-box.warn {
+      border-left-color: var(--warning);
+      background: var(--warning-soft);
+    }
+
+    .tip-title {
+      margin: 0 0 4px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tip-text {
+      margin: 0;
+      font-size: 0.81rem;
+      color: var(--text-sub);
+      word-break: keep-all;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px;
+    }
+
+    /* =========================================================
+       토스트 알림 & 커스텀 확인 모달 (alert/confirm 미사용)
+    ========================================================= */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-desc {
+      margin: 0 0 18px;
+      font-size: 0.84rem;
+      color: var(--text-sub);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 420px) {
+      .tab-btn {
+        font-size: 0.76rem;
+        padding: 9px 2px;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .info-meta {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 상단 고정 헤더 & 탭 네비게이션 -->
+    <header class="sticky-top">
+      <div class="header-inner">
+        <div>
+          <h1 class="brand-title">오사카·교토 3박 4일</h1>
+          <p class="brand-sub">12.28 (월) ~ 12.31 (목) · 2026</p>
+        </div>
+        <div id="header-progress-badge" class="progress-badge">준비율 0% (0/12)</div>
+      </div>
+
+      <nav class="tab-nav" aria-label="주요 메뉴">
+        <button type="button" class="tab-btn active" data-tab="schedule">📅 일정표</button>
+        <button type="button" class="tab-btn" data-tab="checklist">✅ 체크리스트</button>
+        <button type="button" class="tab-btn" data-tab="booking">🚆 예약·교통</button>
+        <button type="button" class="tab-btn" data-tab="shopping">🛍️ 쇼핑·팁</button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- =====================================================
+           TAB 1: 일정표
+      ====================================================== -->
+      <section id="tab-schedule" class="tab-panel active">
+        <div id="day-filter-row" class="filter-row" aria-label="일차 필터"></div>
+        <div id="schedule-container"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">➕ 새 일정 추가</h2>
+          </div>
+          <form id="add-schedule-form" class="form-grid">
+            <div class="form-row">
+              <select id="sched-day" class="field-select" aria-label="일차 선택">
+                <option value="1">1일차 (12/28 월)</option>
+                <option value="2">2일차 (12/29 화 · 교토)</option>
+                <option value="3">3일차 (12/30 수)</option>
+                <option value="4">4일차 (12/31 목)</option>
+              </select>
+              <input id="sched-time" type="text" class="field-input" placeholder="시간 (예: 14:00 ~ 15:30)" required />
+            </div>
+            <input id="sched-title" type="text" class="field-input" placeholder="일정 제목 (예: 도톤보리 라멘 맛집)" required />
+            <input id="sched-note" type="text" class="field-input" placeholder="메모 또는 팁 (선택 입력)" />
+            <button type="submit" class="btn btn-primary">일정 추가하기</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 2: 체크리스트
+      ====================================================== -->
+      <section id="tab-checklist" class="tab-panel">
+        <div class="progress-box">
+          <div class="progress-top">
+            <span class="progress-label">여행 준비 진행률</span>
+            <span id="checklist-stat" class="progress-stat">0% (0/12)</span>
+          </div>
+          <div class="progress-track">
+            <div id="checklist-bar" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div id="cat-filter-row" class="filter-row" aria-label="카테고리 필터"></div>
+        <div id="checklist-container" class="check-list"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">➕ 준비물 추가</h2>
+          </div>
+          <form id="add-check-form" class="form-grid">
+            <select id="check-cat" class="field-select" aria-label="카테고리 선택">
+              <option value="예약 및 서류">예약 및 서류</option>
+              <option value="통신 및 교통">통신 및 교통</option>
+              <option value="환전 및 결제">환전 및 결제</option>
+              <option value="면세 및 짐 챙기기">면세 및 짐 챙기기</option>
+            </select>
+            <input id="check-title" type="text" class="field-input" placeholder="준비할 항목 입력" required />
+            <input id="check-sub" type="text" class="field-input" placeholder="세부 메모 (선택 입력)" />
+            <button type="submit" class="btn btn-primary">체크리스트 추가</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 3: 예약·교통
+      ====================================================== -->
+      <section id="tab-booking" class="tab-panel">
+        <!-- 호텔 정보 및 로컬 전용 예약번호 보관함 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🏨 숙소 정보</h2>
+            <span class="pill-badge">트윈룸 · 3박</span>
+          </div>
+          <div style="font-size: 1rem; font-weight: 800; color: var(--text);">
+            히요리 호텔 플렉스 오사카 도톤보리
+          </div>
+          <p style="margin: 4px 0 0; font-size: 0.82rem; color: var(--text-muted);">
+            도톤보리·신사이바시 도보 3~5분 · 난바역 도보 약 10분
+          </p>
+
+          <div class="info-meta">
+            <div class="meta-box">
+              <div class="meta-label">체크인</div>
+              <div class="meta-value">12.28 (월) 15:00 ~</div>
+            </div>
+            <div class="meta-box">
+              <div class="meta-label">체크아웃</div>
+              <div class="meta-value">12.31 (목) ~ 11:00</div>
+            </div>
+          </div>
+
+          <div class="private-box">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <strong style="font-size:0.84rem;">🔒 내 기기 전용 예약번호 보관</strong>
+              <span id="res-status-badge" class="pill-badge success" style="display:none;">로컬 저장됨</span>
+            </div>
+            <p class="private-notice">
+              GitHub 공개 배포를 위해 소스코드에는 예약번호가 저장되지 않습니다. 아래에 입력하면 현재 기기 브라우저에만 안전하게 보관됩니다.
+            </p>
+            <div class="res-input-row">
+              <input id="res-number-input" type="password" class="field-input" placeholder="호텔 예약번호 직접 입력" autocomplete="off" />
+              <button type="button" id="res-save-btn" class="btn btn-primary" style="flex-shrink:0;">저장</button>
+            </div>
+            <div class="res-actions">
+              <button type="button" id="res-toggle-btn" class="btn btn-secondary">👁️ 보기</button>
+              <button type="button" id="res-copy-btn" class="btn btn-secondary">📋 복사</button>
+              <button type="button" id="res-clear-btn" class="btn btn-danger-outline">지우기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 항공편 및 공항 이동 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">✈️ 항공편 및 공항 이동</h2>
+          </div>
+          <div class="transit-list">
+            <div class="transit-item">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                <span class="pill-badge">출국 · 12.28 (월)</span>
+                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">PUS → KIX</span>
+              </div>
+              <p class="transit-route">김해공항 08:30 출발 → 간사이공항 10:05 도착</p>
+              <p class="transit-desc">집 05:00 테슬라 출발 (국제선 수속 및 면세품 인도 여유 확보)</p>
+            </div>
+
+            <div class="transit-item">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:4px;">
+                <span class="pill-badge warning">귀국 · 12.31 (목)</span>
+                <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">KIX → PUS</span>
+              </div>
+              <p class="transit-route">간사이공항 18:50 출발 → 김해공항 20:40 도착</p>
+              <p class="transit-desc">21:40 동대구 리무진 탑승 (우등 12,100원 / 약 1시간 20분 소요 · 막차 22:30 심야우등 14,500원)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 현지 교통 전략 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🚆 현지 교통수단 전략</h2>
+          </div>
+          <div class="transit-list">
+            <div class="transit-item">
+              <p class="transit-route">간사이공항 ↔ 난바</p>
+              <p class="transit-desc">
+                <strong>난카이 라피트</strong>(약 38분, 지정석·짐칸 완비, 온라인 사전 예매 유리) 또는 공항급행 이용
+              </p>
+            </div>
+            <div class="transit-item">
+              <p class="transit-route">오사카 시내 이동</p>
+              <p class="transit-desc">
+                <strong>이코카(ICOCA)</strong> 단건 결제 기본 · 하루 지하철 4회 이상 탑승 시 오사카 메트로 1일권(1,000엔, 디지털 QR), 유료 관광지 2~3곳 이상 방문 시 오사카 주유패스 1일권(3,500엔) 고려
+              </p>
+            </div>
+            <div class="transit-item">
+              <p class="transit-route">교토 하루 여행 (2일차)</p>
+              <p class="transit-desc">
+                <strong>한큐선</strong>(우메다 → 가와라마치) 또는 <strong>게이한선</strong>(요도야바시 → 기온시조) + 이코카 사용 (별도 기차 예약 불필요)
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           TAB 4: 쇼핑·팁
+      ====================================================== -->
+      <section id="tab-shopping" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🛍️ 쇼핑 위시리스트</h2>
+            <span id="shopping-count" class="pill-badge">0/3 완료</span>
+          </div>
+          <div id="shopping-container" class="check-list"></div>
+
+          <form id="add-shop-form" class="form-grid" style="margin-top: 12px;">
+            <input id="shop-title" type="text" class="field-input" placeholder="쇼핑 품목 (예: 돈키호테 동전파스)" required />
+            <input id="shop-note" type="text" class="field-input" placeholder="매장 위치 또는 메모 (선택 입력)" />
+            <button type="submit" class="btn btn-primary">위시리스트 추가</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">💡 연말 오사카 여행 핵심 팁</h2>
+          </div>
+          <div class="tip-box warn">
+            <p class="tip-title">12월 31일 연말 단축 영업 주의</p>
+            <p class="tip-text">
+              일본 백화점과 주요 상점은 12월 31일 18시 전후로 조기 마감하는 경우가 많습니다. 코치 가방과 오니츠카타이거 쇼핑은 1일차나 3일차에 미리 완료하는 것이 안전합니다.
+            </p>
+          </div>
+          <div class="tip-box">
+            <p class="tip-title">현지 면세 (Tax-Free) 안내</p>
+            <p class="tip-text">
+              5,000엔 이상 구매 시 여권 실물 제시가 필수입니다. 한국 입국 시 1인 면세 한도는 미화 800달러입니다.
+            </p>
+          </div>
+          <div class="tip-box">
+            <p class="tip-title">귀국일 김해공항 리무진 환승</p>
+            <p class="tip-text">
+              20:40 착륙 후 21:40 동대구 리무진 탑승까지 1시간 여유가 있습니다. 항공기 연착이나 수하물 대기가 길어질 경우 22:30 심야우등(14,500원)을 이용할 수 있습니다.
+            </p>
+          </div>
+        </div>
+
+        <!-- 로컬 데이터 초기화 영역 -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">🔄 데이터 관리</h2>
+          </div>
+          <p style="margin:0 0 12px; font-size:0.82rem; color:var(--text-muted);">
+            체크리스트, 추가한 일정, 쇼핑 목록, 기기에 저장한 예약번호를 모두 처음 상태로 되돌립니다.
+          </p>
+          <button type="button" id="open-reset-modal-btn" class="btn btn-danger-outline" style="width:100%;">
+            로컬 저장 데이터 초기화
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 토스트 메시지 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- 데이터 초기화 확인 모달 -->
+  <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-card">
+      <h3 id="reset-modal-title" class="modal-title">데이터를 초기화할까요?</h3>
+      <p class="modal-desc">
+        체크 상태, 직접 추가한 일정 및 쇼핑 항목, 로컬에 저장된 예약번호가 모두 삭제되고 기본 일정으로 복원됩니다.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-reset-btn" class="btn btn-secondary">취소</button>
+        <button type="button" id="confirm-reset-btn" class="btn btn-danger">초기화</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. 로컬스토리지 키 & 기본 데이터 (예약번호 미포함)
+      ========================================================= */
+      const STORAGE_KEYS = {
+        schedule: 'osaka2026_schedule_v2',
+        checklist: 'osaka2026_checklist_v2',
+        shopping: 'osaka2026_shopping_v2',
+        resNumber: 'osaka2026_local_res_v2'
+      };
+
+      const DAY_LABELS = {
+        1: '1일차 (12/28 월)',
+        2: '2일차 (12/29 화 · 교토)',
+        3: '3일차 (12/30 수)',
+        4: '4일차 (12/31 목)'
+      };
+
+      const DEFAULT_SCHEDULE = [
+        { id: 's1', day: 1, time: '05:00', title: '집 출발 → 김해공항 이동 (테슬라)', note: '국제선 수속 및 면세품 인도 (출발 2시간 전 도착 권장)' },
+        { id: 's2', day: 1, time: '08:30 ~ 10:05', title: '김해공항(PUS) → 간사이공항(KIX)', note: '입국 수속 및 이코카/라피트 교환' },
+        { id: 's3', day: 1, time: '11:30 ~ 13:00', title: '간사이공항 → 난바 이동 → 호텔 짐 보관', note: '히요리 호텔 플렉스 체크인 전 무료 짐 보관 가능' },
+        { id: 's4', day: 1, time: '13:00 ~ 18:00', title: '점심 식사 및 신사이바시 쇼핑 1차', note: '오니츠카타이거(신사이바시·난바), 코치(다이마루 백화점 신사이바시점 등)' },
+        { id: 's5', day: 1, time: '18:00 ~', title: '호텔 체크인(15:00~), 도톤보리 저녁 및 야경', note: '호텔 바로 앞 도톤보리 강변 산책 및 돈키호테 쇼핑' },
+
+        { id: 's6', day: 2, time: '08:30 ~ 10:00', title: '난바 → 교토 이동', note: '한큐선(가와라마치역) 또는 게이한선(기온시조역) 이용' },
+        { id: 's7', day: 2, time: '10:00 ~ 13:00', title: '청수사(기요미즈데라) → 산넨자카·니넨자카', note: '오전 일찍 방문해야 인파가 덜함' },
+        { id: 's8', day: 2, time: '13:00 ~ 17:30', title: '점심 식사 → 기온 거리/하나미코지 → 니시키 시장', note: '체력에 맞춰 후시미이나리(게이한선 직결) 추가 가능' },
+        { id: 's9', day: 2, time: '18:00 ~', title: '오사카 복귀 → 난바/도톤보리 저녁 식사', note: '호텔 1층 라운지 무료 커피·휴식 활용' },
+
+        { id: 's10', day: 3, time: '09:30 ~ 12:30', title: '오사카성 또는 쿠로몬 시장', note: '오전 가벼운 관광 및 브런치' },
+        { id: 's11', day: 3, time: '13:00 ~ 18:30', title: '우메다 지역 쇼핑 및 전망대', note: '코치(한큐·다이마루 우메다), 한큐 3번가, 헵파이브·공중정원 야경' },
+        { id: 's12', day: 3, time: '19:00 ~', title: '도톤보리 복귀 및 마지막 밤 식사', note: '누락된 쇼핑 품목(드럭스토어·기념품) 마무리' },
+
+        { id: 's13', day: 4, time: '~ 11:00', title: '호텔 체크아웃(11:00 마감) 및 짐 보관', note: '숙박세 미결제 시 정산 확인' },
+        { id: 's14', day: 4, time: '11:00 ~ 14:30', title: '난바·신사이바시 점심 및 최종 쇼핑', note: '오렌지 스트리트 또는 난바 파크스 구경' },
+        { id: 's15', day: 4, time: '15:00 ~ 16:00', title: '호텔 짐 수령 → 난바역 출발 → 간사이공항 도착', note: '연말(12.31) 출국장 혼잡 대비 여유 있게 이동' },
+        { id: 's16', day: 4, time: '18:50 ~ 20:40', title: '간사이공항(KIX) → 김해공항(PUS)', note: '입국 심사 및 수하물 수령' },
+        { id: 's17', day: 4, time: '21:40', title: '김해공항 → 동대구 리무진 탑승', note: '동대구터미널 약 23:00 도착 예정 (요금 12,100원)' }
+      ];
+
+      const DEFAULT_CHECKLIST = [
+        { id: 'c1', category: '예약 및 서류', title: '여권 유효기간 확인 및 사본(사진) 저장', sub: '', checked: false },
+        { id: 'c2', category: '예약 및 서류', title: '비짓재팬웹(Visit Japan Web) 입국·세관 사전 등록', sub: 'QR코드 캡처 저장', checked: false },
+        { id: 'c3', category: '예약 및 서류', title: '호텔 바우처 확인 (히요리 호텔 플렉스 오사카 도톤보리)', sub: '체크인 15:00, 체크아웃 11:00 (예약번호는 예약·교통 탭에서 로컬 보관)', checked: false },
+        { id: 'c4', category: '예약 및 서류', title: '김해공항 → 동대구 리무진 사전 예매 (12.31. 21:40)', sub: '우등 12,100원, 약 1시간 20분 소요 / 티머니GO·버스타고 사전 예매 권장', checked: false },
+        { id: 'c5', category: '통신 및 교통', title: '로밍 또는 eSIM(유심) 신청 및 설정', sub: '통신사 로밍 vs eSIM 비교 선택', checked: false },
+        { id: 'c6', category: '통신 및 교통', title: '간사이공항 ↔ 난바 이동 티켓 준비', sub: '난카이 라피트(지정석·짐칸, 온라인 사전 예매 유리) 또는 공항급행', checked: false },
+        { id: 'c7', category: '통신 및 교통', title: '일본 교통카드(이코카/스이카) 준비', sub: '아이폰: 애플페이 / 안드로이드: 간사이공항역 실물 이코카 구매', checked: false },
+        { id: 'c8', category: '환전 및 결제', title: '트래블카드(트래블로그·트래블월렛 등) 엔화 충전', sub: '해외 결제 수수료 무료, 현지 ATM 출금 확인', checked: false },
+        { id: 'c9', category: '환전 및 결제', title: '비상용 엔화 현금 환전 (1~2만 엔 권장)', sub: '호텔 숙박세(1인 1박 200~500엔), 교토 신사 입장료, 소규모 식당용', checked: false },
+        { id: 'c10', category: '면세 및 짐 챙기기', title: '온라인 면세점 주문 (출국 전)', sub: '김해공항 출국장 인도장 수령 / 1인 면세 한도 미화 800달러 확인', checked: false },
+        { id: 'c11', category: '면세 및 짐 챙기기', title: '돼지코(110V 어댑터) 및 보조배터리 챙기기', sub: '보조배터리는 반드시 기내 수하물 휴대', checked: false },
+        { id: 'c12', category: '면세 및 짐 챙기기', title: '현지 쇼핑용 여권 실물 휴대 (면세 적용 필수)', sub: '코치 가방, 오니츠카타이거 등 5,000엔 이상 구매 시 Tax-Free 적용', checked: false }
+      ];
+
+      const DEFAULT_SHOPPING = [
+        { id: 'w1', title: '코치(Coach) 가방', note: '다이마루 신사이바시점 / 한큐·다이마루 우메다점', checked: false },
+        { id: 'w2', title: '오니츠카타이거', note: '신사이바시·난바 매장', checked: false },
+        { id: 'w3', title: '돈키호테·드럭스토어 기념품', note: '도톤보리 인근', checked: false }
+      ];
+
+      /* =========================================================
+         2. 안전한 로컬스토리지 헬퍼 & 상태 관리
+      ========================================================= */
+      function loadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(fallback));
+        } catch (e) {
+          return JSON.parse(JSON.stringify(fallback));
+        }
+      }
+
+      function saveJson(key, data) {
+        try {
+          localStorage.setItem(key, JSON.stringify(data));
+        } catch (e) {
+          // 프라이빗 모드 등 저장 불가 환경 무시
+        }
+      }
+
+      function loadString(key) {
+        try {
+          return localStorage.getItem(key) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function saveString(key, value) {
+        try {
+          if (value) localStorage.setItem(key, value);
+          else localStorage.removeItem(key);
+        } catch (e) {
+          // 무시
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      const state = {
+        activeTab: 'schedule',
+        dayFilter: 'all',
+        catFilter: '전체',
+        schedule: loadJson(STORAGE_KEYS.schedule, DEFAULT_SCHEDULE),
+        checklist: loadJson(STORAGE_KEYS.checklist, DEFAULT_CHECKLIST),
+        shopping: loadJson(STORAGE_KEYS.shopping, DEFAULT_SHOPPING),
+        resNumber: loadString(STORAGE_KEYS.resNumber),
+        resVisible: false
+      };
+
+      /* =========================================================
+         3. 토스트 알림 유틸리티
+      ========================================================= */
+      let toastTimer = null;
+      function showToast(message) {
+        const el = document.getElementById('toast');
+        el.textContent = message;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('show');
+        }, 2200);
+      }
+
+      /* =========================================================
+         4. 렌더링 함수들
+      ========================================================= */
+      function updateProgressUI() {
+        const total = state.checklist.length;
+        const done = state.checklist.filter(item => item.checked).length;
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        const text = `${pct}% (${done}/${total})`;
+
+        document.getElementById('header-progress-badge').textContent = `준비율 ${text}`;
+        document.getElementById('checklist-stat').textContent = text;
+        document.getElementById('checklist-bar').style.width = `${pct}%`;
+      }
+
+      function renderDayFilters() {
+        const row = document.getElementById('day-filter-row');
+        const options = [
+          { value: 'all', label: '전체' },
+          { value: '1', label: '1일차(12/28)' },
+          { value: '2', label: '2일차(12/29 교토)' },
+          { value: '3', label: '3일차(12/30)' },
+          { value: '4', label: '4일차(12/31)' }
+        ];
+
+        row.innerHTML = options.map(opt => `
+          <button type="button" class="filter-pill ${state.dayFilter === opt.value ? 'active' : ''}" data-day="${opt.value}">
+            ${opt.label}
+          </button>
+        `).join('');
+      }
+
+      function renderSchedule() {
+        const container = document.getElementById('schedule-container');
+        const daysToShow = state.dayFilter === 'all' ? [1, 2, 3, 4] : [Number(state.dayFilter)];
+        let html = '';
+
+        daysToShow.forEach(day => {
+          const items = state.schedule.filter(item => Number(item.day) === day);
+          if (items.length === 0 && state.dayFilter === 'all') return;
+
+          html += `<div class="day-group">`;
+          html += `<h3 class="day-heading"><span class="day-dot"></span>${escapeHtml(DAY_LABELS[day])}</h3>`;
+
+          if (items.length === 0) {
+            html += `<div class="empty-state">등록된 일정이 없습니다. 아래에서 새 일정을 추가해 보세요.</div>`;
+          } else {
+            html += `<div class="timeline-list">`;
+            items.forEach(item => {
+              html += `
+                <article class="timeline-card">
+                  <div class="timeline-body">
+                    <span class="time-badge">${escapeHtml(item.time)}</span>
+                    <h4 class="timeline-title">${escapeHtml(item.title)}</h4>
+                    ${item.note ? `<p class="timeline-note">${escapeHtml(item.note)}</p>` : ''}
+                  </div>
+                  <button type="button" class="icon-delete-btn" data-del-schedule="${escapeHtml(item.id)}" aria-label="일정 삭제" title="삭제">✕</button>
+                </article>
+              `;
+            });
+            html += `</div>`;
+          }
+          html += `</div>`;
+        });
+
+        container.innerHTML = html || `<div class="empty-state">표시할 일정이 없습니다.</div>`;
+      }
+
+      function renderCatFilters() {
+        const row = document.getElementById('cat-filter-row');
+        const cats = ['전체', '예약 및 서류', '통신 및 교통', '환전 및 결제', '면세 및 짐 챙기기'];
+        row.innerHTML = cats.map(cat => `
+          <button type="button" class="filter-pill ${state.catFilter === cat ? 'active' : ''}" data-cat="${escapeHtml(cat)}">
+            ${escapeHtml(cat)}
+          </button>
+        `).join('');
+      }
+
+      function renderChecklist() {
+        const container = document.getElementById('checklist-container');
+        const filtered = state.catFilter === '전체'
+          ? state.checklist
+          : state.checklist.filter(item => item.category === state.catFilter);
+
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="empty-state">해당 카테고리에 항목이 없습니다.</div>`;
+        } else {
+          container.innerHTML = filtered.map(item => `
+            <div class="check-item ${item.checked ? 'checked' : ''}">
+              <input type="checkbox" class="check-input" data-toggle-check="${escapeHtml(item.id)}" ${item.checked ? 'checked' : ''} />
+              <div class="check-content" data-toggle-check="${escapeHtml(item.id)}">
+                <span class="check-cat">${escapeHtml(item.category)}</span>
+                <div class="check-title">${escapeHtml(item.title)}</div>
+                ${item.sub ? `<div class="check-sub">${escapeHtml(item.sub)}</div>` : ''}
+              </div>
+              <button type="button" class="icon-delete-btn" data-del-check="${escapeHtml(item.id)}" aria-label="항목 삭제" title="삭제">✕</button>
+            </div>
+          `).join('');
+        }
+
+        updateProgressUI();
+      }
+
+      function renderShopping() {
+        const container = document.getElementById('shopping-container');
+        const countEl = document.getElementById('shopping-count');
+        const total = state.shopping.length;
+        const done = state.shopping.filter(item => item.checked).length;
+        countEl.textContent = `${done}/${total} 완료`;
+
+        if (total === 0) {
+          container.innerHTML = `<div class="empty-state">쇼핑 위시리스트가 비어 있습니다.</div>`;
+          return;
+        }
+
+        container.innerHTML = state.shopping.map(item => `
+          <div class="check-item ${item.checked ? 'checked' : ''}">
+            <input type="checkbox" class="check-input" data-toggle-shop="${escapeHtml(item.id)}" ${item.checked ? 'checked' : ''} />
+            <div class="check-content" data-toggle-shop="${escapeHtml(item.id)}">
+              <div class="check-title">${escapeHtml(item.title)}</div>
+              ${item.note ? `<div class="check-sub">${escapeHtml(item.note)}</div>` : ''}
+            </div>
+            <button type="button" class="icon-delete-btn" data-del-shop="${escapeHtml(item.id)}" aria-label="쇼핑 항목 삭제" title="삭제">✕</button>
+          </div>
+        `).join('');
+      }
+
+      function renderReservationBox() {
+        const input = document.getElementById('res-number-input');
+        const toggleBtn = document.getElementById('res-toggle-btn');
+        const badge = document.getElementById('res-status-badge');
+
+        input.value = state.resNumber;
+        input.type = state.resVisible ? 'text' : 'password';
+        toggleBtn.textContent = state.resVisible ? '🙈 숨기기' : '👁️ 보기';
+        badge.style.display = state.resNumber ? 'inline-flex' : 'none';
+      }
+
+      /* =========================================================
+         5. 이벤트 바인딩
+      ========================================================= */
+      function bindEvents() {
+        // 탭 전환
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-tab');
+            state.activeTab = target;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+            document.querySelectorAll('.tab-panel').forEach(p => {
+              p.classList.toggle('active', p.id === `tab-${target}`);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+
+        // 일정표 일차 필터
+        document.getElementById('day-filter-row').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-day]');
+          if (!btn) return;
+          state.dayFilter = btn.getAttribute('data-day');
+          renderDayFilters();
+          renderSchedule();
+        });
+
+        // 일정 삭제
+        document.getElementById('schedule-container').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-schedule]');
+          if (!delBtn) return;
+          const id = delBtn.getAttribute('data-del-schedule');
+          state.schedule = state.schedule.filter(item => item.id !== id);
+          saveJson(STORAGE_KEYS.schedule, state.schedule);
+          renderSchedule();
+          showToast('일정이 삭제되었습니다.');
+        });
+
+        // 일정 추가
+        document.getElementById('add-schedule-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const day = Number(document.getElementById('sched-day').value);
+          const time = document.getElementById('sched-time').value.trim();
+          const title = document.getElementById('sched-title').value.trim();
+          const note = document.getElementById('sched-note').value.trim();
+          if (!time || !title) return;
+
+          state.schedule.push({
+            id: 's_' + Date.now(),
+            day,
+            time,
+            title,
+            note
+          });
+          saveJson(STORAGE_KEYS.schedule, state.schedule);
+          e.target.reset();
+          document.getElementById('sched-day').value = String(day);
+          renderSchedule();
+          showToast('새 일정이 추가되었습니다.');
+        });
+
+        // 체크리스트 카테고리 필터
+        document.getElementById('cat-filter-row').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-cat]');
+          if (!btn) return;
+          state.catFilter = btn.getAttribute('data-cat');
+          renderCatFilters();
+          renderChecklist();
+        });
+
+        // 체크리스트 토글 및 삭제
+        document.getElementById('checklist-container').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-check]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-del-check');
+            state.checklist = state.checklist.filter(item => item.id !== id);
+            saveJson(STORAGE_KEYS.checklist, state.checklist);
+            renderChecklist();
+            showToast('항목이 삭제되었습니다.');
+            return;
+          }
+
+          const toggleTarget = e.target.closest('[data-toggle-check]');
+          if (toggleTarget) {
+            const id = toggleTarget.getAttribute('data-toggle-check');
+            const targetItem = state.checklist.find(item => item.id === id);
+            if (targetItem) {
+              targetItem.checked = !targetItem.checked;
+              saveJson(STORAGE_KEYS.checklist, state.checklist);
+              renderChecklist();
+            }
+          }
+        });
+
+        // 체크리스트 추가
+        document.getElementById('add-check-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const category = document.getElementById('check-cat').value;
+          const title = document.getElementById('check-title').value.trim();
+          const sub = document.getElementById('check-sub').value.trim();
+          if (!title) return;
+
+          state.checklist.push({
+            id: 'c_' + Date.now(),
+            category,
+            title,
+            sub,
+            checked: false
+          });
+          saveJson(STORAGE_KEYS.checklist, state.checklist);
+          e.target.reset();
+          renderChecklist();
+          showToast('체크리스트에 추가되었습니다.');
+        });
+
+        // 예약번호 로컬 저장 / 보기·숨기기 / 복사 / 지우기
+        document.getElementById('res-save-btn').addEventListener('click', () => {
+          const val = document.getElementById('res-number-input').value.trim();
+          state.resNumber = val;
+          saveString(STORAGE_KEYS.resNumber, val);
+          renderReservationBox();
+          showToast(val ? '예약번호가 내 기기에 저장되었습니다.' : '예약번호가 비워졌습니다.');
+        });
+
+        document.getElementById('res-toggle-btn').addEventListener('click', () => {
+          state.resVisible = !state.resVisible;
+          const input = document.getElementById('res-number-input');
+          input.type = state.resVisible ? 'text' : 'password';
+          document.getElementById('res-toggle-btn').textContent = state.resVisible ? '🙈 숨기기' : '👁️ 보기';
+        });
+
+        document.getElementById('res-copy-btn').addEventListener('click', () => {
+          const val = document.getElementById('res-number-input').value.trim() || state.resNumber;
+          if (!val) {
+            showToast('복사할 예약번호가 없습니다.');
+            return;
+          }
+          const temp = document.createElement('textarea');
+          temp.value = val;
+          temp.style.position = 'fixed';
+          temp.style.opacity = '0';
+          document.body.appendChild(temp);
+          temp.select();
+          try {
+            document.execCommand('copy');
+            showToast('복사되었습니다');
+          } catch (err) {
+            showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+          }
+          document.body.removeChild(temp);
+        });
+
+        document.getElementById('res-clear-btn').addEventListener('click', () => {
+          state.resNumber = '';
+          state.resVisible = false;
+          saveString(STORAGE_KEYS.resNumber, '');
+          renderReservationBox();
+          showToast('저장된 예약번호가 삭제되었습니다.');
+        });
+
+        // 쇼핑 위시리스트 토글 및 삭제
+        document.getElementById('shopping-container').addEventListener('click', (e) => {
+          const delBtn = e.target.closest('[data-del-shop]');
+          if (delBtn) {
+            const id = delBtn.getAttribute('data-del-shop');
+            state.shopping = state.shopping.filter(item => item.id !== id);
+            saveJson(STORAGE_KEYS.shopping, state.shopping);
+            renderShopping();
+            showToast('쇼핑 항목이 삭제되었습니다.');
+            return;
+          }
+
+          const toggleTarget = e.target.closest('[data-toggle-shop]');
+          if (toggleTarget) {
+            const id = toggleTarget.getAttribute('data-toggle-shop');
+            const item = state.shopping.find(w => w.id === id);
+            if (item) {
+              item.checked = !item.checked;
+              saveJson(STORAGE_KEYS.shopping, state.shopping);
+              renderShopping();
+            }
+          }
+        });
+
+        // 쇼핑 위시리스트 추가
+        document.getElementById('add-shop-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = document.getElementById('shop-title').value.trim();
+          const note = document.getElementById('shop-note').value.trim();
+          if (!title) return;
+
+          state.shopping.push({
+            id: 'w_' + Date.now(),
+            title,
+            note,
+            checked: false
+          });
+          saveJson(STORAGE_KEYS.shopping, state.shopping);
+          e.target.reset();
+          renderShopping();
+          showToast('위시리스트에 추가되었습니다.');
+        });
+
+        // 초기화 확인 모달
+        const modal = document.getElementById('reset-modal');
+        document.getElementById('open-reset-modal-btn').addEventListener('click', () => {
+          modal.classList.add('open');
+        });
+        document.getElementById('cancel-reset-btn').addEventListener('click', () => {
+          modal.classList.remove('open');
+        });
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.remove('open');
+        });
+        document.getElementById('confirm-reset-btn').addEventListener('click', () => {
+          try {
+            Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
+          } catch (e) {
+            // 무시
+          }
+          state.schedule = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+          state.checklist = JSON.parse(JSON.stringify(DEFAULT_CHECKLIST));
+          state.shopping = JSON.parse(JSON.stringify(DEFAULT_SHOPPING));
+          state.resNumber = '';
+          state.resVisible = false;
+          state.dayFilter = 'all';
+          state.catFilter = '전체';
+
+          renderDayFilters();
+          renderSchedule();
+          renderCatFilters();
+          renderChecklist();
+          renderShopping();
+          renderReservationBox();
+          modal.classList.remove('open');
+          showToast('모든 로컬 데이터가 초기화되었습니다.');
+        });
+      }
+
+      /* =========================================================
+         6. 앱 초기화
+      ========================================================= */
+      window.addEventListener('DOMContentLoaded', () => {
+        renderDayFilters();
+        renderSchedule();
+        renderCatFilters();
+        renderChecklist();
+        renderShopping();
+        renderReservationBox();
+        bindEvents();
+      });
+    })();
+  </script>
+</body>
+</html>
